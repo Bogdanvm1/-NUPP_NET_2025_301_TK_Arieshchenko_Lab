@@ -1,69 +1,45 @@
-﻿using LibrarySystem.Infrastructure.Models;
-using LibrarySystem.Infrastructure.Repositories;
-using LibrarySystem.REST.Models;
+﻿using LibrarySystem.REST.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LibrarySystem.REST.Controllers;
 
 [ApiController]
-[Route("api/books")]
+[Route("api/[controller]")]
 public class BookController : ControllerBase
 {
-    private readonly IRepository<BookModel> _repository;
-
-    public BookController(IRepository<BookModel> repository)
-    {
-        _repository = repository;
-    }
-
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<BookModel>>> GetAll()
+    [AllowAnonymous]
+    public async Task<IActionResult> GetAll()
     {
-        var books = await _repository.GetAllAsync();
-
-        return Ok(books);
+        return Ok();
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<BookModel>> Get(int id)
+    [AllowAnonymous]
+    public async Task<IActionResult> GetById(int id)
     {
-        var book = await _repository.GetByIdAsync(id);
-
-        if (book == null)
-            return NotFound();
-
-        return Ok(book);
+        return Ok();
     }
 
     [HttpPost]
-    public async Task<ActionResult> Create(BookDto dto)
+    [Authorize(Roles = "Librarian,Admin")]
+    public async Task<IActionResult> Create(BookDto dto)
     {
-        var book = new BookModel
-        {
-            Title = dto.Title,
-            Year = dto.Year,
-            Pages = dto.Pages,
-            AuthorId = dto.AuthorId
-        };
+        return Ok();
+    }
 
-        await _repository.AddAsync(book);
-
-        return CreatedAtAction(
-            nameof(Get),
-            new { id = book.Id },
-            book);
+    [HttpPut("{id}")]
+    [Authorize(Roles = "Librarian,Admin")]
+    public async Task<IActionResult> Update(int id, BookDto dto)
+    {
+        return Ok();
     }
 
     [HttpDelete("{id}")]
-    public async Task<ActionResult> Delete(int id)
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Delete(int id)
     {
-        var book = await _repository.GetByIdAsync(id);
-
-        if (book == null)
-            return NotFound();
-
-        await _repository.Delete(book);
-
-        return NoContent();
+        return Ok();
     }
 }

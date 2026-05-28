@@ -3,7 +3,12 @@ using LibrarySystem.Infrastructure.Models;
 using LibrarySystem.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 
-var context = new LibraryContext();
+var options =
+    new DbContextOptionsBuilder<LibraryContext>()
+        .UseSqlite("Data Source=library.db")
+        .Options;
+
+var context = new LibraryContext(options);
 
 await context.Database.MigrateAsync();
 

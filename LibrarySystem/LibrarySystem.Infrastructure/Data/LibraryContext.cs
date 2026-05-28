@@ -1,25 +1,24 @@
 ﻿using LibrarySystem.Infrastructure.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace LibrarySystem.Infrastructure.Data;
 
-public class LibraryContext : DbContext
+public class LibraryContext : IdentityDbContext<ApplicationUser>
 {
     public DbSet<BookModel> Books { get; set; }
 
     public DbSet<AuthorModel> Authors { get; set; }
 
-    protected override void OnConfiguring(
-        DbContextOptionsBuilder optionsBuilder)
+    public LibraryContext(DbContextOptions<LibraryContext> options)
+        : base(options)
     {
-        optionsBuilder.UseSqlite(
-            "Data Source=library.db");
     }
 
-    protected override void OnModelCreating(
-        ModelBuilder modelBuilder)
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // One-to-Many
+        base.OnModelCreating(modelBuilder);
+
         modelBuilder.Entity<BookModel>()
             .HasOne(b => b.Author)
             .WithMany(a => a.Books)
