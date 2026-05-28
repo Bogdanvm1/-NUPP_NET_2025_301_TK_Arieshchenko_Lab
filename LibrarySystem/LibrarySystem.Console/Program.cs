@@ -1,48 +1,46 @@
-﻿using LibrarySystem.Common.Models;
-using LibrarySystem.Common.Services;
+﻿using LibrarySystem.Infrastructure.Data;
+using LibrarySystem.Infrastructure.Models;
+using LibrarySystem.Infrastructure.Repositories;
+using Microsoft.EntityFrameworkCore;
 
-var service = new CrudServiceAsync<Book>();
+var context = new LibraryContext();
 
-// lock
-object locker = new();
+await context.Database.MigrateAsync();
 
-Console.WriteLine("Creating books...");
+var repository = new Repository<BookModel>(context);
 
-// многопоточность
-Parallel.For(0, 1000, async i =>
+// author
+var author = new AuthorModel
 {
-    var book = Book.CreateNew();
+    Name = "John Smith",
+    Age = 45
+};
 
-    lock (locker)
-    {
-        Console.WriteLine($"Created: {book.Title}");
-    }
+context.Authors.Add(author);
 
-    await service.CreateAsync(book);
-});
+await context.SaveChangesAsync();
 
-var books = await service.ReadAllAsync();
-
-Console.WriteLine($"\nTotal books: {books.Count()}");
-
-// LINQ
-Console.WriteLine($"Min pages: {books.Min(x => x.Pages)}");
-
-Console.WriteLine($"Max pages: {books.Max(x => x.Pages)}");
-
-Console.WriteLine($"Average pages: {books.Average(x => x.Pages)}");
-
-// pagination
-var page = await service.ReadAllAsync(1, 10);
-
-Console.WriteLine("\nFIRST PAGE:");
-
-foreach (var item in page)
+// book
+var book = new BookModel
 {
-    Console.WriteLine(item.Title);
+    Title = "EF Core Guide",
+    Year = 2025,
+    Pages = 450,
+    AuthorId = author.Id
+};
+
+// add
+await repository.AddAsync(book);
+
+Console.WriteLine("Book added to database");
+
+// get all
+var books = await repository.GetAllAsync();
+
+Console.WriteLine("\nBOOKS:");
+
+foreach (var item in books)
+{
+    Console.WriteLine(
+        $"{item.Title} | {item.Year} | {item.Pages}");
 }
-
-// save file
-await service.SaveAsync();
-
-Console.WriteLine("\nSaved to file.");
