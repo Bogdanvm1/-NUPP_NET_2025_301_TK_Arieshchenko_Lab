@@ -1,58 +1,48 @@
 ﻿using LibrarySystem.Common.Models;
 using LibrarySystem.Common.Services;
-using LibrarySystem.Common.Extensions;
 
-var service = new CrudService<Book>();
+var service = new CrudServiceAsync<Book>();
 
-// событие
-service.OnOperation += message =>
+// lock
+object locker = new();
+
+Console.WriteLine("Creating books...");
+
+// многопоточность
+Parallel.For(0, 1000, async i =>
 {
-    Console.WriteLine($"EVENT: {message}");
-};
+    var book = Book.CreateNew();
 
-// создание объектов
-var book1 = new Book
+    lock (locker)
+    {
+        Console.WriteLine($"Created: {book.Title}");
+    }
+
+    await service.CreateAsync(book);
+});
+
+var books = await service.ReadAllAsync();
+
+Console.WriteLine($"\nTotal books: {books.Count()}");
+
+// LINQ
+Console.WriteLine($"Min pages: {books.Min(x => x.Pages)}");
+
+Console.WriteLine($"Max pages: {books.Max(x => x.Pages)}");
+
+Console.WriteLine($"Average pages: {books.Average(x => x.Pages)}");
+
+// pagination
+var page = await service.ReadAllAsync(1, 10);
+
+Console.WriteLine("\nFIRST PAGE:");
+
+foreach (var item in page)
 {
-    Id = Guid.NewGuid(),
-    Title = "c# basics",
-    Year = 2025,
-    Author = "John Smith",
-    Pages = 300,
-    Genre = "Programming"
-};
-
-var book2 = new Book
-{
-    Id = Guid.NewGuid(),
-    Title = "oop in c#",
-    Year = 2024,
-    Author = "Mike Brown",
-    Pages = 250,
-    Genre = "Education"
-};
-
-// Create
-service.Create(book1);
-service.Create(book2);
-
-// ReadAll
-Console.WriteLine("\nALL BOOKS:");
-
-foreach (var book in service.ReadAll())
-{
-    Console.WriteLine(
-        $"{book.Title.ToUpperFirst()} | {book.Author} | {book.Year}");
+    Console.WriteLine(item.Title);
 }
 
-// static method
-CrudService<Book>.PrintServiceInfo();
+// save file
+await service.SaveAsync();
 
-// Remove
-service.Remove(book1);
-
-Console.WriteLine("\nAFTER REMOVE:");
-
-foreach (var book in service.ReadAll())
-{
-    Console.WriteLine(book.Title);
-}
+Console.WriteLine("\nSaved to file.");
