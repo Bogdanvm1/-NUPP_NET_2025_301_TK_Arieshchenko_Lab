@@ -2,4 +2,5 @@
   <Project Path="LibrarySystem.Common/LibrarySystem.Common.csproj" />
   <Project Path="LibrarySystem.Console/LibrarySystem.Console.csproj" />
   <Project Path="LibrarySystem.Infrastructure/LibrarySystem.Infrastructure.csproj" />
+  <Project Path="LibrarySystem.REST/LibrarySystem.REST.csproj" Id="7c1a08f3-a7c3-4c37-a64e-38d9991f1cad" />
 </Solution>
