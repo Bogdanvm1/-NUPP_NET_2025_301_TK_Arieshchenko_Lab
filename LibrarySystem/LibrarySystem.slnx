@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="LibrarySystem.Common/LibrarySystem.Common.csproj" />
+  <Project Path="LibrarySystem.Console/LibrarySystem.Console.csproj" />
+  <Project Path="LibrarySystem.Infrastructure/LibrarySystem.Infrastructure.csproj" />
+</Solution>
